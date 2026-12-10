@@ -24,6 +24,7 @@ public class WorkShopService {
     private final WorkShopRepository workShopRepository;
     private final EnrollmentRepository enrollmentRepository;
 
+
     public WorkShopService(WorkShopRepository workShopRepository, EnrollmentRepository enrollmentRepository) {
         this.workShopRepository = workShopRepository;
         this.enrollmentRepository = enrollmentRepository;
@@ -54,6 +55,17 @@ public class WorkShopService {
 
         return toResponse(workShop);
     }
+
+    public WorkShopResponse updateAttendance(Enrollment enrollment, Long id){
+        Enrollment enrollment1 = enrollmentRepository.findAllByUser_Id(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                "No se encontro al usuario con id "+ id));
+
+        
+
+        enrollment1.changeAttendance(true);
+        return toResponse(enrollment1);
+    }
+
 
 
     @Transactional
@@ -123,6 +135,13 @@ public class WorkShopService {
         return toResponse(workShop, occupiedSpots);
     }
 
+    private WorkShopResponse toResponse (Boolean attendance){
+        return new WorkShopResponse(
+                enroll
+
+        );
+    }
+
     private WorkShopResponse toResponse(WorkShop workShop, Long occupiedSpots){
         return new WorkShopResponse(
                 workShop.getId(),
@@ -136,6 +155,8 @@ public class WorkShopService {
                 workShop.getStatus()
         );
     }
+
+
 
 
 }

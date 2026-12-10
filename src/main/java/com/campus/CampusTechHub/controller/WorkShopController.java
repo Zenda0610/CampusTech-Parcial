@@ -1,5 +1,6 @@
 package com.campus.CampusTechHub.controller;
 
+import com.campus.CampusTechHub.dto.AttendanceRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -34,6 +35,7 @@ import java.util.List;
 public class WorkShopController {
 
     private final WorkShopService workShopService;
+
 
     public WorkShopController(WorkShopService workShopService) {
         this.workShopService = workShopService;
@@ -131,6 +133,15 @@ public class WorkShopController {
             @ApiResponse(responseCode = "404", description = "Recurso no encontrado"),
             @ApiResponse(responseCode = "409", description = "El taller debe estar en curso o finalizado")
     })
+
+    public ResponseEntity<WorkShopResponse> updateAttendance(
+            @PathVariable Long id,
+            @Valid @RequestBody AttendanceRequest request
+    ) {
+        return ResponseEntity.ok(
+                workShopService.updateStatus(id)
+        );
+    }
 
 
 }

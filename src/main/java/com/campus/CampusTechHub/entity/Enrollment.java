@@ -52,4 +52,8 @@ public class Enrollment {
         this.enrolledAt = enrolledAt;
         this.attended = false;
     }
+
+    public void changeAttendance(Boolean attended) {
+        this.attended = attended;
+    }
 }
