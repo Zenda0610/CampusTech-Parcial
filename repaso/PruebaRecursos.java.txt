@@ -1,0 +1,43 @@
+    @Test
+    void compruebaAccesoValidacionYPersistenciaDeMateriales() throws Exception {
+        String admin = token("admin@example.test", "LocalTestPassword123");
+        String user = participant(admin);
+        String path = createWorkshop(admin);
+        String resources = path + "/resources";
+        String valid = "{\"title\":\"Guía\",\"resourceUrl\":\"https://example.com/guia.pdf\"}";
+        String missing = "/api/workshops/999999999/resources";
+
+        // Primero verificamos el acceso y la diferencia entre lista vacía y taller inexistente.
+        mvc.perform(get(resources)).andExpect(status().isUnauthorized());
+        mvc.perform(get(resources).headers(bearer(admin)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(missing).headers(bearer(user)))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+        mvc.perform(post(resources).headers(bearer(user))
+                .contentType(MediaType.APPLICATION_JSON).content(valid))
+                .andExpect(status().isForbidden());
+
+        // La validación del JSON ocurre antes de aplicar las reglas de negocio.
+        mvc.perform(post(resources).headers(bearer(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\" \",\"resourceUrl\":\"https://example.com/guia.pdf\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.status").value(400));
+        mvc.perform(post(missing).headers(bearer(admin)).contentType(MediaType.APPLICATION_JSON).content(valid))
+                .andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+        mvc.perform(post(resources).headers(bearer(admin)).contentType(MediaType.APPLICATION_JSON).content(valid))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.title").value("Guía"))
+                .andExpect(jsonPath("$.id").isNumber()).andExpect(jsonPath("$.workshopId").isNumber());
+        mvc.perform(get(resources).headers(bearer(user)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].resourceUrl").value("https://example.com/guia.pdf"));
+
+        // Al cancelar el taller se bloquean nuevas altas y los materiales existentes se pueden consultar.
+        mvc.perform(patch(path + "/status").headers(bearer(admin)).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"CANCELADO\"}")).andExpect(status().isOk());
+        mvc.perform(post(resources).headers(bearer(admin)).contentType(MediaType.APPLICATION_JSON).content(valid))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.status").value(409));
+        mvc.perform(get(resources).headers(bearer(user)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/api/workshops/{workshopId}/resources'].get").exists())
+                .andExpect(jsonPath("$.paths['/api/workshops/{workshopId}/resources'].post").exists());
+    }
