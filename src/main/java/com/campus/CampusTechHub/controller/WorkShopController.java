@@ -120,4 +120,17 @@ public class WorkShopController {
                 workShopService.updateStatus(id, request.status())
         );
     }
+
+    @PatchMapping("/{id}/enrollments/{userId}")
+    @Operation(summary = "Cambiar estado de asistencia", description = "Modifica el estado de asistencia. Requiere ADMIN.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Operación completada"),
+            @ApiResponse(responseCode = "400", description = "Petición inválida"),
+            @ApiResponse(responseCode = "401", description = "Autenticación requerida"),
+            @ApiResponse(responseCode = "403", description = "Permiso insuficiente"),
+            @ApiResponse(responseCode = "404", description = "Recurso no encontrado"),
+            @ApiResponse(responseCode = "409", description = "El taller debe estar en curso o finalizado")
+    })
+
+
 }

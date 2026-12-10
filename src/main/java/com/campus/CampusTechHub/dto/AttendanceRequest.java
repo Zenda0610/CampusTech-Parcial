@@ -1,4 +1,7 @@
 package com.campus.CampusTechHub.dto;
 
-public class AttendanceRequest {
+import jakarta.validation.constraints.NotNull;
+
+public record AttendanceRequest {
+    @NotNull Boolean attended
 }

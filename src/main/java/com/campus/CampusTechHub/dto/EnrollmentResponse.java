@@ -6,6 +6,7 @@ public record EnrollmentResponse(
         Long id,
         Long workshopId,
         String workshopTitle,
-        Instant enrolledAt
+        Instant enrolledAt,
+        Boolean attended
 ) {
 }
